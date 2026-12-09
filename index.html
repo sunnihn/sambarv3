@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMBAR · Sistem Antisipasi Melemahnya Baterai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#54278F;--p2:#8B6CC5;--y:#F4C542;--w:#FFF9E9;--bg:#F6F2FB;--tx:#25212B;--mu:#77717E;
+  --ok:#2E8B57;--warn:#C98A00;--bad:#C0392B;--line:#ECE6F5;
+  --sh:0 6px 24px rgba(84,39,143,.08);--shh:0 14px 36px rgba(84,39,143,.18);
+  --g:linear-gradient(135deg,#54278F 0%,#6B3FB0 55%,#8B6CC5 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.55;display:flex;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* sidebar */
+aside{width:250px;background:#fff;padding:22px 16px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;gap:6px;z-index:40;border-right:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px}
+.logo{flex:none;width:42px;height:42px;border-radius:13px;background:var(--g);display:grid;place-items:center;box-shadow:0 6px 16px rgba(84,39,143,.35)}
+.logo svg{width:22px;height:22px}
+.brand b{font-size:20px;letter-spacing:.5px;color:var(--p);display:block;line-height:1}
+.brand small{color:var(--mu);font-size:12px;white-space:nowrap;display:block}
+.nav-l{font-size:12px;letter-spacing:1.5px;color:var(--mu);padding:8px 12px 4px;font-weight:700}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--tx);text-decoration:none;position:relative;transition:.25s;font-size:14px;font-weight:500}
+nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav a:hover{background:var(--bg);color:var(--p);transform:translateX(3px)}
+nav a.on{background:var(--g);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(84,39,143,.28)}
+nav a.on::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:5px;border-radius:0 5px 5px 0;background:var(--y)}
+.side-note{margin-top:auto;background:var(--w);border-radius:14px;padding:14px;font-size:14px;color:var(--mu);border:1px solid #F1E5BD}
+.side-note b{color:var(--p)}
+/* main */
+main{margin-left:250px;flex:1;min-width:0;padding:22px 30px 50px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:var(--sh);cursor:pointer}
+.top h1{font-size:15px;color:var(--mu);font-weight:400}
+.top h1 b{display:block;font-size:19px;color:var(--p)}
+.tag{margin-left:auto;background:#fff;border:1px dashed var(--p2);color:var(--p);border-radius:99px;padding:6px 14px;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh)}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--y);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(244,197,66,.7)}100%{box-shadow:0 0 0 10px rgba(244,197,66,0)}}
+#view{animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rv>*{animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+.rv>*:nth-child(2){animation-delay:.07s}.rv>*:nth-child(3){animation-delay:.14s}.rv>*:nth-child(4){animation-delay:.21s}.rv>*:nth-child(5){animation-delay:.28s}.rv>*:nth-child(6){animation-delay:.35s}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:26px;background:var(--g);background-size:200% 200%;animation:flow 12s ease infinite,in .6s both;color:#fff;padding:34px 36px;min-height:210px;display:flex;align-items:center;box-shadow:var(--shh);margin-bottom:22px}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero .bl{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite}
+.hero .b1{width:260px;height:260px;right:-60px;top:-90px;background:radial-gradient(circle,#F4C542 0,rgba(244,197,66,0) 70%)}
+.hero .b2{width:200px;height:200px;right:180px;bottom:-110px;background:radial-gradient(circle,#c9b3ee 0,rgba(201,179,238,0) 70%);animation-delay:-4s}
+@keyframes float{50%{transform:translate(-18px,16px) scale(1.08)}}
+.hero h2{font-size:29px;line-height:1.15;max-width:560px;position:relative}
+.hero p{margin-top:10px;opacity:.88;max-width:480px;position:relative}
+.hero .cta{margin-top:18px;position:relative;display:flex;gap:10px;flex-wrap:wrap}
+.hero-ic{position:absolute;right:46px;top:50%;transform:translateY(-50%);width:150px;opacity:.95;animation:float 7s ease-in-out infinite}
+.btn{text-decoration:none;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;font-weight:700;transition:.25s;display:inline-flex;align-items:center;gap:8px;font-size:16px}
+.btn.y{background:var(--y);color:#3a2a00}.btn.y:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(244,197,66,.5)}
+.btn.p{background:var(--g);color:#fff}.btn.p:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(84,39,143,.35)}
+.btn.o{background:#fff;color:var(--p);border:1.5px solid var(--p2)}.btn.o:hover{background:var(--bg)}
+.btn.gh{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:none}.btn.gh:hover{background:rgba(255,255,255,.28)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+/* cards */
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.4fr 1fr}.g2e{grid-template-columns:1fr 1fr}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s}
+.card.h:hover{transform:translateY(-5px);box-shadow:var(--shh)}
+.card h3{font-size:17px;color:var(--p);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi{position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(139,108,197,.22),transparent 70%)}
+.kpi .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--g);margin-bottom:14px}
+.kpi:nth-child(2) .ic{background:linear-gradient(135deg,#F4C542,#f0a92b)}
+.kpi:nth-child(3) .ic{background:linear-gradient(135deg,#8B6CC5,#b79ae6)}
+.kpi:nth-child(4) .ic{background:linear-gradient(135deg,#2E8B57,#5dbb8a)}
+.kpi .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.kpi:nth-child(2) .ic svg{stroke:#3a2a00}
+.kpi small{color:var(--mu);display:block;font-size:13.5px}
+.kpi b{font-size:32px;line-height:1.1;color:var(--tx)}
+.kpi em{font-style:normal;font-size:13px;color:var(--p2)}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:24px;color:var(--p);line-height:1.1}.ph p{color:var(--mu)}
+/* ring */
+.ringw{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{--a:0;--b:0;--c:0;--d:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--p) calc(var(--a)*1%),var(--y) 0 calc((var(--a) + var(--b))*1%),var(--p2) 0 calc((var(--a) + var(--b) + var(--c))*1%),#6b6b7b 0 calc((var(--a) + var(--b) + var(--c) + var(--d))*1%),#E6E0F0 0);display:grid;place-items:center;position:relative;transition:.8s}
+.ring::before{content:"";position:absolute;inset:24px;background:#fff;border-radius:50%}
+.ring span{position:relative;text-align:center;font-size:14px;color:var(--mu);line-height:1.2}.ring span b{display:block;font-size:26px;color:var(--tx)}
+.leg{display:grid;gap:9px;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:9px}
+/* flow strip */
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:center}.flow .arr{display:none}@media(max-width:1500px){.flow{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){.flow{grid-template-columns:repeat(2,1fr)}}
+.fs{font-size:13px;min-width:0;text-align:center;padding:14px 8px;border-radius:14px;background:var(--bg);font-size:15px;position:relative;transition:.3s}
+.fs:hover{background:var(--g);color:#fff;transform:translateY(-3px)}
+.fs b{display:block;font-size:22px;color:var(--p)}.fs:hover b{color:var(--y)}
+.arr{color:var(--p2);font-size:20px}
+/* table */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.inp,.sel{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;min-width:0;transition:.2s;width:100%}
+.inp:focus,.sel:focus{border-color:var(--p2);outline:none;box-shadow:0 0 0 4px rgba(139,108,197,.18)}
+.tools .inp{flex:2;min-width:200px}.tools .sel{flex:1;min-width:140px;width:auto}
+.tw{overflow-x:auto;border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{text-align:left;font-size:13px;letter-spacing:.8px;color:var(--mu);padding:10px 12px;background:var(--bg);white-space:nowrap}
+th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12px 0}
+td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:14px}
+tbody tr{transition:.2s}tbody tr:hover{background:#FBF8FF}
+.bd{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.bd.n{background:#EEE9F6;color:#6a5f7e}.bd.w{background:#FFF1C9;color:#8a6200}.bd.o{background:#DDF3E6;color:#1f6b41}.bd.b{background:#FADBD7;color:#9b2c20}.bd.p{background:#E8DDF7;color:var(--p)}
+.empty{text-align:center;padding:36px;color:var(--mu)}
+/* forms */
+.stp{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.st{flex:1;min-width:120px;border:0;background:var(--bg);border-radius:14px;padding:11px 8px;cursor:pointer;font-weight:700;color:var(--mu);transition:.3s;display:flex;align-items:center;gap:8px;justify-content:center}
+.st i{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.st.on{background:var(--g);color:#fff;box-shadow:0 8px 18px rgba(84,39,143,.28)}.st.on i{background:var(--y);color:#3a2a00}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fg .full{grid-column:1/-1}
+label{display:block;font-size:14.5px;color:var(--mu);margin-bottom:4px}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:.2s;margin:0;color:var(--tx);font-size:14px}
+.ck:hover{border-color:var(--p2)}.ck input{width:18px;height:18px;accent-color:var(--p)}
+.err{color:var(--bad);font-size:14px;margin-top:3px;min-height:0}
+.alert{border-radius:14px;padding:12px 16px;font-size:15.5px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+.alert.w{background:#FFF6DA;border:1px solid #F3DB8F;color:#6f5200}.alert.b{background:#FDECEA;border:1px solid #F3B9B2;color:#8c2a1f}.alert.i{background:#F1EAFB;border:1px solid #DACBF1;color:var(--p)}.alert.o{background:#E6F6EC;border:1px solid #B7E2C6;color:#1f6b41}
+.act{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+/* soh */
+.gauge{text-align:center}
+.gm{height:16px;border-radius:99px;background:#EEE9F6;overflow:hidden;margin:14px 0 8px}
+.gm i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p2),var(--p),var(--y));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.big{font-size:56px;font-weight:700;color:var(--p);line-height:1}
+.fm{background:var(--w);border-radius:14px;padding:14px;text-align:center;font-size:15px;border:1px solid #F1E5BD;margin-bottom:16px}
+/* routes */
+.rt{cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
+.rt .n{width:48px;height:48px;border-radius:14px;background:var(--g);display:grid;place-items:center;margin-bottom:12px}
+.rt:nth-child(2) .n{background:linear-gradient(135deg,#F4C542,#f0a92b)}.rt:nth-child(3) .n{background:linear-gradient(135deg,#2E8B57,#5dbb8a)}
+.rt .n svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}.rt:nth-child(2) .n svg{stroke:#3a2a00}
+.rt h4{font-size:19px;color:var(--p)}.rt p{color:var(--mu);font-size:15.5px;margin-top:4px}
+.rt.on{border-color:var(--y);box-shadow:var(--shh);background:linear-gradient(180deg,#fff,#FBF6E3)}
+.rt.on::after{content:"Dipilih";position:absolute;right:14px;top:14px;background:var(--y);color:#3a2a00;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.rt.lock{opacity:.55}
+/* timeline */
+.tl{position:relative;padding-left:34px}
+.tl::before{content:"";position:absolute;left:12px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+.ti{position:relative;padding:6px 0 18px}
+.ti::before{content:"";position:absolute;left:-30px;top:8px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #cfc6de}
+.ti.d::before{background:var(--p);border-color:var(--p);box-shadow:0 0 0 4px rgba(84,39,143,.15)}
+.ti.a::before{background:var(--y);border-color:var(--y);animation:pulse 2s infinite}
+.ti.m::before{background:#fff;border-color:var(--y)}
+.ti b{font-size:17px}.ti small{display:block;color:var(--mu)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}.kv span:nth-child(odd){color:var(--mu)}.kv span:nth-child(even){font-weight:700;text-align:right;word-break:break-word}
+/* modal / toast */
+.ov{position:fixed;inset:0;background:rgba(37,33,43,.5);display:grid;place-items:center;z-index:80;padding:16px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.md{background:#fff;border-radius:22px;padding:26px;width:min(520px,100%);max-height:92vh;overflow:auto;animation:in .35s;box-shadow:var(--shh)}
+.md h3{font-size:22px;color:var(--p);margin-bottom:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--p);color:#fff;padding:13px 22px;border-radius:14px;box-shadow:var(--shh);opacity:0;transition:.35s;z-index:99;pointer-events:none;border-left:6px solid var(--y)}
+#toast.s{opacity:1;transform:translate(-50%,0)}
+.scrim{display:none}
+/* responsive */
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.hero-ic{display:none}}
+@media(max-width:860px){
+  aside{transform:translateX(-100%);box-shadow:var(--shh)}aside.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(37,33,43,.45);z-index:35}
+  main{margin-left:0;padding:16px 14px 40px}.burger{display:grid;place-items:center}
+  .g3,.g2e,.fg{grid-template-columns:1fr}.tag{display:none}
+  .hero{padding:26px 22px}.hero h2{font-size:26px}
+}
+@media(max-width:520px){.g4{grid-template-columns:1fr}.big{font-size:50px}.ph h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M11 9l-2 3h4l-2 3" stroke="#F4C542"/></svg></div>
+    <div><b>SAMBAR</b><small>Antisipasi Melemahnya Baterai</small></div>
+  </div>
+  <div class="nav-l">MENU</div>
+  <nav id="nav"></nav>
+  <div class="side-note"><b>Demonstrasi konseptual</b><br>Data ilustratif, bukan hasil uji nyata.</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main>
+  <div class="top">
+    <button class="burger" id="bg" aria-label="Buka menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#54278F" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1>SAMBAR<b>Sistem Pemeriksaan dan Rekam Jejak Baterai Pascapemakaian</b></h1>
+    <div class="tag"><i></i>Demonstrasi konseptual · data ilustratif</div>
+  </div>
+  <div id="view"></div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+/* ---------- util ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NA="Belum tersedia";
+const IC={
+ grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ chk:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+ pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+ route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3 3 0 000-6H8a3 3 0 010-6h7.5"/>',
+ trace:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+ reuse:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
+ second:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M7 12h6"/>',
+ rec:'<path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("s");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("s"),2600)}
+function count(el){const to=+el.dataset.n;if(!to){el.textContent="0";return}let s=null;const d=900;const f=t=>{s??=t;const p=Math.min((t-s)/d,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---------- data ---------- */
+const KEY="sambar_demo_v5";
+const seed=()=>[
+ {id:"SAM-001",origin:"Baterai EV Pascapemakaian",mfr:NA,chem:"NMC",model:"",date:"",inspector:"",phys:null,
+  safety:"Belum diperiksa",temp:"",overheat:false,concern:false,snote:"",v:"",ir:"",unit:"Ah",qa:"",qn:"",
+  decision:"Belum ditentukan",final:false,dnote:"",ddate:"",evaluator:"",dest:"",partner:"",confirmed:false,sim:false,tc:"",app:"Belum dievaluasi"},
+ {id:"SAM-002",origin:"Baterai EV Pascapemakaian",mfr:NA,chem:"LFP",model:"",date:"2026-11-12",inspector:"Simulasi",phys:{items:[],note:""},
+  safety:"Memenuhi persyaratan untuk pengujian lanjutan",temp:"Normal",overheat:false,concern:false,snote:"",v:"350",ir:"",unit:"Ah",qa:"92",qn:"120",
+  decision:"Second-life",final:false,dnote:"",ddate:"",evaluator:"",dest:"",partner:"",confirmed:false,sim:true,tc:"Simulasi: arus 0,5C, 25 °C",app:"Sesuai aplikasi lain"},
+ {id:"SAM-003",origin:"Baterai EV Pascapemakaian",mfr:NA,chem:"NMC",model:"",date:"2026-11-14",inspector:"Simulasi",phys:{items:["Kebocoran"],note:""},
+  safety:"Tidak layak dilanjutkan ke pengujian biasa",temp:"Meningkat",overheat:true,concern:true,snote:"",v:"",ir:"",unit:"Ah",qa:"",qn:"",
+  decision:"Isolasi keselamatan",final:true,dnote:"Data simulasi: tanda kebocoran dan suhu meningkat.",ddate:"2026-11-15",evaluator:"Simulasi",dest:"Area isolasi (contoh)",partner:"",confirmed:false,sim:true,tc:"",app:"Belum dievaluasi"}
+];
+let DB=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){return seed()}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const get=id=>DB.find(b=>b.id===id);
+const OK="Memenuhi persyaratan untuk pengujian lanjutan";
+const soh=b=>{const a=parseFloat(b.qa),n=parseFloat(b.qn);return a>0&&n>0?a/n*100:null};
+const NOSAFE="Belum diperiksa";
+const flagged=b=>b.safety!==OK&&b.safety!==NOSAFE;
+const sohValid=b=>{const s=soh(b);return s!==null&&s<=110&&!!(b.tc&&b.tc.trim())};
+const APPS=["Belum dievaluasi","Sesuai aplikasi asal","Sesuai aplikasi lain","Tidak sesuai aplikasi apa pun"];
+const MAP={"Sesuai aplikasi asal":"Reuse","Sesuai aplikasi lain":"Second-life","Tidak sesuai aplikasi apa pun":"Recycling"};
+const sysRec=b=>{
+ if(b.safety===NOSAFE)return{r:null,t:"Tertunda: penilaian keselamatan belum selesai."};
+ if(flagged(b))return{r:"Isolasi keselamatan",t:"Isolasi dan penanganan sesuai prosedur keselamatan."};
+ if(!sohValid(b))return{r:null,t:"Tertunda: kapasitas, kondisi uji, atau basis ukur belum lengkap. Perlu uji tambahan."};
+ if(!b.app||b.app===APPS[0])return{r:null,t:"Tertunda: kesesuaian aplikasi belum dievaluasi."};
+ const r=MAP[b.app];return{r,t:"Rekomendasi awal sistem: "+r+(r==="Second-life"?" (setelah uji tambahan)":"")+". Keputusan final tetap di evaluator."}};
+const stBat=b=>b.final?"Selesai":(b.safety!=="Belum diperiksa"||b.phys||b.date)?"Dalam proses":"Menunggu pemeriksaan";
+const bd=(t,c)=>`<span class="bd ${c}">${esc(t)}</span>`;
+const stBd=s=>bd(s,s==="Selesai"?"o":s==="Dalam proses"?"w":"n");
+const dcBd=b=>b.decision==="Belum ditentukan"?bd(b.decision,"n"):bd(b.decision+(b.final?"":" (awal)"),b.final?"o":"p");
+let SEL=DB[0]?.id;
+
+/* ---------- nav ---------- */
+const PAGES=[["overview","OVERVIEW","grid"],["data","DATA BATERAI","db"],["periksa","PEMERIKSAAN","chk"],["soh","EVALUASI SOH","pct"],["keputusan","KEPUTUSAN PENYALURAN","route"],["trace","TRACEABILITY","trace"],["tentang","TENTANG SAMBAR","info"]];
+$("#nav").innerHTML=PAGES.map(([k,l,i])=>`<a href="#${k}" data-k="${k}">${svg(i)}<span>${l}</span></a>`).join("");
+const side=$("#side"),scrim=$("#scrim");
+const menu=o=>{side.classList.toggle("open",o);scrim.classList.toggle("open",o)};
+$("#bg").onclick=()=>menu(!side.classList.contains("open"));scrim.onclick=()=>menu(false);
+
+/* ---------- shared bits ---------- */
+const ph=(t,s,x="")=>`<div class="ph"><div><h2>${t}</h2><p>${s}</p></div>${x}</div>`;
+const picker=()=>`<div style="min-width:200px"><label for="pk">Baterai</label><select class="sel" id="pk">${DB.map(b=>`<option ${b.id===SEL?"selected":""}>${esc(b.id)}</option>`).join("")}</select></div>`;
+const bindPick=()=>{const p=$("#pk");if(p)p.onchange=()=>{SEL=p.value;route()}};
+const simTag=b=>b.sim?` <span class="bd n" title="Data simulasi">Data simulasi</span>`:"";
+
+/* ---------- views ---------- */
+const V={};
+
+V.overview=()=>{
+ const n=DB.length,wait=DB.filter(b=>stBat(b)==="Menunggu pemeriksaan").length,done=DB.filter(b=>b.final).length,rec=DB.filter(b=>b.confirmed).length;
+ const r=DB.filter(b=>b.decision==="Reuse").length,s=DB.filter(b=>b.decision==="Second-life").length,c=DB.filter(b=>b.decision==="Recycling").length,iso=DB.filter(b=>b.decision==="Isolasi keselamatan").length,u=n-r-s-c-iso;
+ const pc=x=>n?x/n*100:0;
+ return `<div class="rv">
+ <div class="hero"><div class="bl b1"></div><div class="bl b2"></div>
+  <div><h2>Dari baterai pascapakai ke keputusan yang tercatat</h2><p>Periksa, nilai, arahkan, dan rekam jejaknya.</p>
+   <div class="cta"><a class="btn y" href="#periksa">Mulai pemeriksaan</a><a class="btn gh" href="#data">Lihat data</a></div></div>
+  <svg class="hero-ic" viewBox="0 0 120 120" fill="none"><rect x="10" y="34" width="86" height="52" rx="12" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="4"/><rect x="100" y="52" width="10" height="16" rx="4" fill="#fff"/><rect x="20" y="44" width="22" height="32" rx="6" fill="#F4C542"/><rect x="46" y="44" width="22" height="32" rx="6" fill="#fff" opacity=".7"/><rect x="72" y="44" width="14" height="32" rx="6" fill="#fff" opacity=".25"/></svg>
+ </div>
+ <div class="grid g4" style="margin-bottom:18px">
+  ${[["Total Baterai Terdata",n,"db"],["Menunggu Pemeriksaan",wait,"chk"],["Selesai Dievaluasi",done,"pct"],["Tercatat Penyalurannya",rec,"route"]].map(([l,v,i])=>`<div class="card kpi h"><div class="ic">${svg(i)}</div><small>${l}</small><b data-n="${v}">0</b><br><em>Data simulasi</em></div>`).join("")}
+ </div>
+ <div class="grid g2" style="margin-bottom:18px">
+  <div class="card"><h3>Alur SAMBAR</h3><div class="flow">
+   ${["Identitas","Fisik","Keselamatan","Uji dasar","SOH","Jalur","Rekam"].map((x,i)=>`${i?'<span class="arr">›</span>':""}<div class="fs"><b>${i+1}</b>${x}</div>`).join("")}
+  </div></div>
+  <div class="card"><h3>Jalur penyaluran</h3><div class="ringw">
+   <div class="ring" style="--a:${pc(r)};--b:${pc(s)};--c:${pc(c)};--d:${pc(iso)}"><span><b>${n}</b>baterai</span></div>
+   <div class="leg"><div><i style="background:var(--p)"></i>Reuse · ${r}</div><div><i style="background:var(--y)"></i>Second-life · ${s}</div><div><i style="background:var(--p2)"></i>Recycling · ${c}</div><div><i style="background:#6b6b7b"></i>Isolasi · ${iso}</div><div><i style="background:#E6E0F0"></i>Belum ditentukan · ${u}</div></div>
+  </div></div>
+ </div></div>`;
+};
+
+V.data=()=>{
+ const body=`<div class="rv"><div>${ph("Data Identitas Baterai","Cari, saring, dan buka rekam baterai.",`<button class="btn p" id="add">+ Tambah baterai</button>`)}</div>
+ <div class="card"><div class="tools">
+  <input class="inp" id="q" placeholder="Cari Battery ID" aria-label="Cari Battery ID">
+  <select class="sel" id="fc" aria-label="Jenis kimia"><option value="">Semua kimia</option>${["NMC","LFP","NCA","LCO","Other / Unknown"].map(x=>`<option>${x}</option>`).join("")}</select>
+  <select class="sel" id="fs" aria-label="Status"><option value="">Semua status</option><option>Menunggu pemeriksaan</option><option>Dalam proses</option><option>Selesai</option></select>
+  <select class="sel" id="fd" aria-label="Keputusan"><option value="">Semua keputusan</option><option>Belum ditentukan</option><option>Reuse</option><option>Second-life</option><option>Recycling</option><option>Isolasi keselamatan</option></select>
+  <button class="btn o" id="clr">Hapus filter</button></div>
+  <div class="tw"><table><thead><tr><th>BATTERY ID</th><th>ASAL</th><th>PRODUSEN</th><th>KIMIA</th><th>PEMERIKSAAN</th><th>SOH</th><th>KEPUTUSAN</th><th>PENYALURAN</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div></div>`;
+ setTimeout(()=>{
+  const draw=()=>{
+   const q=$("#q").value.trim().toLowerCase(),c=$("#fc").value,s=$("#fs").value,d=$("#fd").value;
+   const rows=DB.filter(b=>(!q||b.id.toLowerCase().includes(q))&&(!c||b.chem===c)&&(!s||stBat(b)===s)&&(!d||b.decision===d));
+   $("#tb").innerHTML=rows.length?rows.map(b=>{const h=soh(b);return `<tr><td><b>${esc(b.id)}</b>${simTag(b)}</td><td>${esc(b.origin)}</td><td>${esc(b.mfr)}</td><td>${bd(b.chem,"p")}</td><td>${stBd(stBat(b))}</td><td>${h!==null?h.toFixed(1)+"%":'<span style="color:var(--mu)">'+NA+"</span>"}</td><td>${dcBd(b)}</td><td>${b.confirmed?bd("Terkonfirmasi","o"):b.final?bd("Menunggu konfirmasi","w"):bd("Belum dimulai","n")}</td><td><button class="btn o" style="padding:6px 14px" data-d="${esc(b.id)}">Detail</button></td></tr>`}).join(""):`<tr><td colspan="9" class="empty">Tidak ada rekam yang cocok.</td></tr>`;
+   $$("[data-d]").forEach(x=>x.onclick=()=>{SEL=x.dataset.d;location.hash="#trace"});
+  };
+  ["q","fc","fs","fd"].forEach(i=>$("#"+i).oninput=draw);
+  $("#clr").onclick=()=>{["q","fc","fs","fd"].forEach(i=>$("#"+i).value="");draw()};
+  $("#add").onclick=addModal;draw();
+ });
+ return body;
+};
+
+function addModal(){
+ const o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<form class="md" novalidate><h3>Tambah baterai</h3><div class="fg">
+  <div><label for="n1">Battery ID *</label><input class="inp" id="n1" value="SAM-${String(DB.length+1).padStart(3,"0")}"><div class="err" id="e1"></div></div>
+  <div><label for="n2">Jenis kimia *</label><select class="sel" id="n2">${["NMC","LFP","NCA","LCO","Other / Unknown"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+  <div><label for="n3">Asal baterai</label><input class="inp" id="n3" value="Baterai EV Pascapemakaian"></div>
+  <div><label for="n4">Produsen</label><input class="inp" id="n4" placeholder="Kosongkan bila belum diketahui"></div></div>
+  <div class="act"><button type="button" class="btn o" id="c">Batal</button><button class="btn p">Simpan</button></div></form>`;
+ document.body.appendChild(o);
+ const close=()=>o.remove();$("#c",o).onclick=close;o.onclick=e=>{if(e.target===o)close()};
+ $("form",o).onsubmit=e=>{e.preventDefault();const id=$("#n1",o).value.trim().toUpperCase(),er=$("#e1",o);
+  if(!/^[A-Z0-9-]{3,20}$/.test(id)){er.textContent="3 sampai 20 karakter: huruf, angka, tanda hubung.";return}
+  if(get(id)){er.textContent="Battery ID sudah dipakai.";return}
+  DB.push({...seed()[0],id,chem:$("#n2",o).value,origin:$("#n3",o).value.trim()||"Baterai EV Pascapemakaian",mfr:$("#n4",o).value.trim()||NA,sim:false});
+  save();SEL=id;close();toast("Rekam "+id+" ditambahkan");route()};
+}
+
+/* inspection */
+let STEP=1,DRAFT=null,DID=null;
+V.periksa=()=>{
+ if(DID!==SEL){const b=get(SEL);DRAFT=JSON.parse(JSON.stringify(b));DRAFT.phys=DRAFT.phys||{items:[],note:""};STEP=1;DID=SEL}
+ const d=DRAFT;
+ setTimeout(()=>wireInspect());
+ return `<div class="rv">${ph("Pemeriksaan Baterai","Empat langkah, simpan kapan saja.",picker())}
+ <div class="card"><div class="stp">${["Identifikasi","Fisik","Keselamatan","Uji dasar"].map((x,i)=>`<button class="st ${STEP===i+1?"on":""}" data-s="${i+1}"><i>${i+1}</i>${x}</button>`).join("")}</div><div id="stbody"></div>
+ <div class="act"><div><button class="btn o" id="bk" ${STEP===1?"disabled":""}>Kembali</button> <button class="btn o" id="cn">Batal</button></div><div><button class="btn o" id="nx" ${STEP===4?"disabled":""}>Lanjut</button> <button class="btn p" id="sv">Simpan</button></div></div></div></div>`;
+};
+function stepHTML(){
+ const d=DRAFT,I=(id,l,v,t="text",x="")=>`<div><label for="${id}">${l}</label><input class="inp" id="${id}" type="${t}" value="${esc(v)}" ${x}><div class="err" id="e_${id}"></div></div>`;
+ if(STEP===1)return `<div class="fg">${I("f_id","Battery ID",d.id,"text","readonly")}
+  <div><label for="f_chem">Jenis kimia</label><select class="sel" id="f_chem">${["NMC","LFP","NCA","LCO","Other / Unknown"].map(x=>`<option ${d.chem===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  ${I("f_origin","Asal baterai",d.origin)}${I("f_mfr","Produsen",d.mfr===NA?"":d.mfr)}${I("f_model","Tipe / model (bila ada)",d.model)}${I("f_date","Tanggal pemeriksaan",d.date,"date")}${I("f_insp","Pemeriksa",d.inspector)}</div>`;
+ if(STEP===2){const L=["Kondisi casing rusak","Deformasi","Kebocoran","Korosi","Kerusakan terlihat"];
+  return `<div class="fg">${L.map(x=>`<label class="ck"><input type="checkbox" class="pc" value="${x}" ${d.phys.items.includes(x)?"checked":""}>${x}</label>`).join("")}<div class="full"><label for="f_pn">Pengamatan lain</label><textarea class="inp" id="f_pn" rows="3">${esc(d.phys.note)}</textarea></div></div><p style="color:var(--mu);font-size:14px;margin-top:10px">Centang bila temuan ada.</p>`}
+ if(STEP===3)return `<div class="alert i">Daftar periksa ini bukan sertifikasi keselamatan baterai.</div><div class="fg">
+  <div><label for="f_t">Kondisi suhu</label><select class="sel" id="f_t">${["","Normal","Meningkat","Tidak diukur"].map(x=>`<option ${d.temp===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div><label for="f_ss">Status penilaian keselamatan</label><select class="sel" id="f_ss">${["Belum diperiksa",OK,"Memerlukan penanganan khusus","Tidak layak dilanjutkan ke pengujian biasa"].map(x=>`<option ${d.safety===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  <label class="ck"><input type="checkbox" id="f_oh" ${d.overheat?"checked":""}>Tanda panas berlebih</label><label class="ck"><input type="checkbox" id="f_cn" ${d.concern?"checked":""}>Kekhawatiran keselamatan fisik</label>
+  <div class="full"><label for="f_sn">Catatan pemeriksaan</label><textarea class="inp" id="f_sn" rows="3">${esc(d.snote)}</textarea></div></div>`;
+ const gate=d.safety!==OK;
+ return `${gate?`<div class="alert b">Gerbang keselamatan: uji kapasitas hanya dibuka bila status keselamatan "Memenuhi persyaratan untuk pengujian lanjutan".</div>`:""}
+ <fieldset ${gate?"disabled":""} style="border:0;${gate?"opacity:.5":""}"><div class="fg">
+  ${I("f_v","Tegangan (V)",d.v,"number",'step="any" min="0"')}${I("f_ir","Resistansi internal (mΩ)",d.ir,"number",'step="any" min="0"')}
+  <div><label for="f_u">Satuan kapasitas</label><select class="sel" id="f_u">${["Ah","kWh"].map(x=>`<option ${d.unit===x?"selected":""}>${x}</option>`).join("")}</select></div><div></div>
+  ${I("f_qa","Kapasitas aktual",d.qa,"number",'step="any" min="0"')}${I("f_qn","Kapasitas nominal",d.qn,"number",'step="any" min="0"')}
+  <div class="full">${I("f_tc","Kondisi uji (arus, suhu, batas tegangan)",d.tc||"","text",'placeholder="Contoh: arus 0,5C, 25 °C, 2,5 sampai 4,2 V"')}</div></div></fieldset>
+  <p style="color:var(--mu);font-size:14px;margin-top:10px">Kosongkan bila belum terukur.</p>`;
+}
+function collect(){
+ const d=DRAFT,v=id=>{const e=$("#"+id);return e?e.value:null};
+ if(STEP===1){d.chem=v("f_chem");d.origin=v("f_origin").trim()||d.origin;d.mfr=v("f_mfr").trim()||NA;d.model=v("f_model").trim();d.date=v("f_date");d.inspector=v("f_insp").trim()}
+ if(STEP===2){d.phys.items=$$(".pc:checked").map(x=>x.value);d.phys.note=v("f_pn").trim()}
+ if(STEP===3){d.temp=v("f_t");d.safety=v("f_ss");d.overheat=$("#f_oh").checked;d.concern=$("#f_cn").checked;d.snote=v("f_sn").trim()}
+ if(STEP===4&&d.safety===OK){d.v=v("f_v");d.ir=v("f_ir");d.unit=v("f_u");d.qa=v("f_qa");d.qn=v("f_qn");d.tc=v("f_tc").trim()}
+}
+function validate(){
+ if(STEP!==4||DRAFT.safety!==OK)return true;let ok=true;
+ [["f_v","Tegangan"],["f_ir","Resistansi"],["f_qa","Kapasitas aktual"],["f_qn","Kapasitas nominal"]].forEach(([id,l])=>{const x=$("#"+id).value,e=$("#e_"+id);e.textContent="";
+  if(x!==""&&!(parseFloat(x)>0)){e.textContent=l+" harus lebih dari 0.";ok=false}});
+ const a=parseFloat(DRAFT.qa),n=parseFloat(DRAFT.qn);
+ if(a>0&&n>0&&a>n*1.1){$("#e_f_qa").textContent="Aktual jauh di atas nominal. Periksa basis dan satuan.";ok=false}
+ return ok;
+}
+function wireInspect(){
+ bindPick();const body=$("#stbody");
+ const paint=()=>{body.innerHTML=stepHTML();$$(".st").forEach(x=>x.classList.toggle("on",+x.dataset.s===STEP));$("#bk").disabled=STEP===1;$("#nx").disabled=STEP===4;
+  if(STEP===3){$("#f_ss").onchange=()=>{DRAFT.safety=$("#f_ss").value}}};
+ const go=n=>{collect();STEP=n;paint()};
+ $$(".st").forEach(x=>x.onclick=()=>go(+x.dataset.s));
+ $("#bk").onclick=()=>go(STEP-1);$("#nx").onclick=()=>go(STEP+1);
+ $("#cn").onclick=()=>{DID=null;route();toast("Perubahan dibatalkan")};
+ $("#sv").onclick=()=>{collect();if(!validate()){toast("Periksa isian yang bertanda merah");return}
+  const b=get(SEL);Object.assign(b,DRAFT);if(!b.date&&(b.phys.items.length||b.safety!=="Belum diperiksa"))b.date=new Date().toISOString().slice(0,10);
+  b.sim=false;if(b.safety!==OK){b.v=b.ir=b.qa=b.qn=b.tc=""}save();DID=null;toast("Pemeriksaan "+b.id+" tersimpan");route()};
+ paint();
+}
+
+/* SOH */
+V.soh=()=>{const b=get(SEL);setTimeout(()=>{bindPick();
+  const gate=b.safety!==OK,qa=$("#qa"),qn=$("#qn"),un=$("#un");
+  const calc=()=>{const a=parseFloat(qa.value),n=parseFloat(qn.value),o=$("#res"),m=$("#gm"),w=$("#wn");w.innerHTML="";
+   if(!(a>0&&n>0)){o.textContent="—";m.style.width="0";w.innerHTML=`<div class="alert i">SOH belum dapat dihitung.</div>`;return null}
+   const h=a/n*100;o.textContent=h.toFixed(1)+"%";m.style.width=Math.min(h,100)+"%";
+   if(h>110){w.innerHTML=`<div class="alert b">Kapasitas aktual jauh di atas nominal. Periksa basis dan satuan ukur.</div>`;return null}
+   if(h>100)w.innerHTML=`<div class="alert w">SOH di atas 100%. Periksa kapasitas nominal.</div>`;return h};
+  [qa,qn].forEach(x=>x.oninput=calc);calc();
+  $("#sv").onclick=()=>{const h=calc();if(h===null){toast("Isi kapasitas yang valid");return}
+   b.qa=qa.value;b.qn=qn.value;b.unit=un.value;b.tc=$("#tc").value.trim();b.sim=false;save();toast("SOH "+b.id+" tersimpan: "+h.toFixed(1)+"%");route()};
+ });
+ const gate=b.safety!==OK;
+ return `<div class="rv">${ph("Evaluasi SOH","Kapasitas aktual dibanding nominal.",picker())}
+ <div class="grid g2e"><div class="card"><h3>Hitung SOH</h3><div class="fm">SOH (%) = (Kapasitas Aktual / Kapasitas Nominal) × 100%</div>
+  ${gate?`<div class="alert b">Gerbang keselamatan belum terbuka untuk ${esc(b.id)}. Selesaikan penilaian keselamatan di Pemeriksaan.</div>`:""}
+  <fieldset ${gate?"disabled":""} style="border:0;${gate?"opacity:.5":""}"><div class="fg"><div><label for="qa">Kapasitas aktual</label><input class="inp" id="qa" type="number" step="any" min="0" value="${esc(b.qa)}"></div>
+  <div><label for="qn">Kapasitas nominal</label><input class="inp" id="qn" type="number" step="any" min="0" value="${esc(b.qn)}"></div>
+  <div><label for="un">Satuan (sama untuk keduanya)</label><select class="sel" id="un">${["Ah","kWh"].map(x=>`<option ${b.unit===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div class="full"><label for="tc">Kondisi uji (arus, suhu, batas tegangan)</label><input class="inp" id="tc" value="${esc(b.tc||"")}" placeholder="Wajib dicatat agar hasil dapat dibandingkan"></div></div></fieldset>
+  <div class="act"><span></span><button class="btn p" id="sv" ${gate?"disabled":""}>Simpan hasil</button></div></div>
+ <div class="card gauge"><h3>Hasil</h3><div class="big" id="res">—</div><div class="gm"><i id="gm"></i></div><div id="wn" style="text-align:left"></div>
+  <div class="kv" style="margin-top:12px"><span>Battery ID</span><span>${esc(b.id)}</span><span>Tanggal ukur</span><span>${esc(b.date||NA)}</span><span>Sumber data</span><span>${b.sim?"Data simulasi":b.date?"Input pemeriksa":NA}</span></div>
+  <div class="alert w" style="margin:14px 0 0;text-align:left">SOH menggambarkan kondisi kapasitas baterai dan bukan satu-satunya penentu keselamatan atau kelayakan pemanfaatan kembali.</div></div></div></div>`;
+};
+
+/* decision */
+let PICK=null,PID=null;
+V.keputusan=()=>{const b=get(SEL);if(PID!==SEL){PICK=b.decision==="Belum ditentukan"?null:b.decision;PID=SEL}
+ const cur=()=>Object.assign({},b,{app:($("#ap")||{value:b.app}).value});
+ setTimeout(()=>{bindPick();
+  const info=()=>{const c=cur(),sr=sysRec(c),safeOK=c.safety===OK,isoOnly=flagged(c),ready=safeOK&&sohValid(c)&&c.app!==APPS[0];
+   let why="";
+   if(PICK){
+    if(PICK==="Isolasi keselamatan"){if(!isoOnly)why="Isolasi dipilih hanya bila penapisan keselamatan menemukan masalah."}
+    else if(isoOnly)why="Baterai dengan temuan keselamatan hanya dapat diarahkan ke isolasi dan penanganan sesuai prosedur.";
+    else if(!ready)why="Jalur ini belum dapat difinalkan: keselamatan, data kapasitas beserta kondisi uji, dan kesesuaian aplikasi harus lengkap.";
+   }
+   const diff=PICK&&sr.r&&PICK!==sr.r&&!why;
+   $("#fin").disabled=!PICK||!!why;$("#fin").title=why;
+   $("#lock").style.display=why?"flex":"none";$("#lock").textContent=why;
+   $("#sys").textContent=sr.t;
+   $("#dfw").style.display=diff?"flex":"none";
+   $$(".rt").forEach(x=>x.classList.toggle("on",x.dataset.r===PICK))};
+  $$(".rt").forEach(x=>x.onclick=()=>{PICK=x.dataset.r;info()});$("#ap").onchange=info;
+  const rd=()=>({decision:PICK,dnote:$("#dn").value.trim(),ddate:$("#dd").value,evaluator:$("#ev").value.trim(),dest:$("#ds").value.trim(),partner:$("#pt").value.trim(),app:$("#ap").value});
+  $("#pre").onclick=()=>{if(!PICK){toast("Pilih jalur dulu");return}Object.assign(b,rd(),{final:false});save();toast("Rekomendasi awal disimpan");route()};
+  $("#fin").onclick=()=>{const r=rd();if(!r.evaluator||!r.ddate||!r.dnote){toast("Isi evaluator, tanggal, dan alasan keputusan");return}const sr=sysRec(Object.assign({},b,r));if(sr.r&&PICK!==sr.r)r.dnote="[Berbeda dari rekomendasi sistem: "+sr.r+"] "+r.dnote;Object.assign(b,r,{final:true,sim:false});save();toast("Keputusan final tercatat");route()};
+  info()});
+ const R=[["Reuse","reuse","Sesuai aplikasi asal atau setara, dengan persyaratan keselamatan dan kinerja yang berlaku."],["Second-life","second","Sesuai aplikasi lain, misalnya penyimpanan energi stasioner, setelah uji tambahan."],["Recycling","rec","Tidak layak dipakai atau dialihfungsikan. Diarahkan ke mitra pengolah berizin."],["Isolasi keselamatan","chk","Ada temuan keselamatan. Isolasi dan tangani sesuai prosedur sebelum keputusan lanjutan."]];
+ return `<div class="rv">${ph("Evaluasi dan Keputusan Penyaluran","Rekomendasi sistem berbeda dari keputusan final evaluator.",picker())}
+ <div class="grid g4" style="margin-bottom:18px">${R.map(([k,i,t])=>`<div class="card rt h" data-r="${k}" tabindex="0" role="button"><div class="n">${svg(i)}</div><h4>${k.toUpperCase()}</h4><p>${t}</p></div>`).join("")}</div>
+ <div class="card"><h3>Catatan keputusan ${b.final?bd("Final","o"):b.decision!=="Belum ditentukan"?bd("Rekomendasi awal","p"):""}</h3>
+  <div class="alert i">Keselamatan: ${esc(b.safety)} · SOH: ${soh(b)!==null?soh(b).toFixed(1)+"%":NA} (satu masukan, bukan penentu tunggal) · Resistansi: ${b.ir?esc(b.ir)+" mΩ":NA}</div>
+  <div class="alert i" id="sys"></div>
+  <div class="alert w" id="dfw" style="display:none">Pilihan berbeda dari rekomendasi sistem. Alasan wajib ditulis dan akan ditandai pada rekam.</div>
+  <div class="alert b" id="lock" style="display:none"></div>
+  <div class="fg"><div><label for="ap">Kesesuaian aplikasi (dinilai evaluator)</label><select class="sel" id="ap">${APPS.map(x=>`<option ${b.app===x?"selected":""}>${x}</option>`).join("")}</select></div><div></div>
+  <div><label for="ev">Evaluator</label><input class="inp" id="ev" value="${esc(b.evaluator)}"></div><div><label for="dd">Tanggal keputusan</label><input class="inp" id="dd" type="date" value="${esc(b.ddate)}"></div>
+  <div><label for="ds">Tujuan penyaluran</label><input class="inp" id="ds" value="${esc(b.dest)}"></div><div><label for="pt">Mitra penerima (bila ada)</label><input class="inp" id="pt" value="${esc(b.partner)}"></div>
+  <div class="full"><label for="dn">Alasan keputusan</label><textarea class="inp" id="dn" rows="3">${esc(b.dnote)}</textarea></div></div>
+  <div class="act"><span></span><div><button class="btn o" id="pre">Simpan rekomendasi awal</button> <button class="btn p" id="fin">Tetapkan keputusan final</button></div></div></div></div>`;
+};
+
+/* traceability */
+V.trace=()=>{const b=get(SEL);setTimeout(()=>{bindPick();const c=$("#cf");if(c)c.onclick=()=>{b.confirmed=true;b.sim=false;save();toast("Penyaluran dikonfirmasi");route()}});
+ const hasE=b.v&&b.ir&&b.qa&&b.qn,h=soh(b);
+ const T=[["Identifikasi baterai","d"],
+  ["Pemeriksaan fisik",b.phys?"d":"n"],
+  ["Pemeriksaan keselamatan",b.safety!=="Belum diperiksa"?"d":b.phys?"a":"n"],
+  ["Pengujian dasar",hasE?"d":b.safety===OK?"a":"n"],
+  ["Evaluasi SOH",h!==null?"d":"n"],
+  ["Penentuan jalur",b.final?"d":b.decision!=="Belum ditentukan"?"m":"n"],
+  ["Konfirmasi tujuan penyaluran",b.confirmed?"d":b.final?"m":"n"]];
+ const L={d:"Selesai",a:"Dalam proses",m:"Menunggu konfirmasi",n:"Belum dimulai"};
+ const kv=a=>`<div class="kv">${a.map(([k,v])=>`<span>${k}</span><span>${v||NA}</span>`).join("")}</div>`;
+ return `<div class="rv">${ph("Rekam Jejak Digital Baterai","Satu ID, satu riwayat.",picker())}
+ <div class="grid g2"><div class="grid" style="gap:18px">
+  <div class="card"><h3>Identitas ${simTag(b)}</h3>${kv([["Battery ID",esc(b.id)],["Asal",esc(b.origin)],["Produsen",esc(b.mfr)],["Kimia",esc(b.chem)]])}</div>
+  <div class="card"><h3>Pemeriksaan</h3>${kv([["Fisik",b.phys?(b.phys.items.length?esc(b.phys.items.join(", ")):"Tidak ada temuan"):NA],["Keselamatan",esc(b.safety)],["Tanggal",esc(b.date)]])}</div>
+  <div class="card"><h3>Pengukuran</h3>${kv([["Tegangan",b.v?esc(b.v)+" V":""],["Resistansi internal",b.ir?esc(b.ir)+" mΩ":""],["Kondisi uji",esc(b.tc||"")],["Kapasitas aktual",b.qa?esc(b.qa)+" "+esc(b.unit):""],["Kapasitas nominal",b.qn?esc(b.qn)+" "+esc(b.unit):""],["SOH",h!==null?h.toFixed(1)+"%":""]])}</div>
+  <div class="card"><h3>Keputusan dan tujuan</h3>${kv([["Kesesuaian aplikasi",esc(b.app&&b.app!==APPS[0]?b.app:"")],["Rekomendasi sistem",esc(sysRec(b).r||sysRec(b).t)],["Jalur",esc(b.decision)+(b.decision!=="Belum ditentukan"?(b.final?" (final)":" (awal)"):"")],["Tanggal",esc(b.ddate)],["Evaluator",esc(b.evaluator)],["Alasan",esc(b.dnote)],["Tujuan",esc(b.dest)],["Mitra",esc(b.partner)],["Konfirmasi",b.confirmed?"Terkonfirmasi":"Belum"]])}
+   ${b.final&&!b.confirmed?`<div class="act"><span></span><button class="btn p" id="cf">Konfirmasi penyaluran</button></div>`:""}</div></div>
+ <div class="card" style="align-self:start"><h3>Riwayat</h3><div class="tl">${T.map(([t,s])=>`<div class="ti ${s}"><b>${t}</b><small>${L[s]}</small></div>`).join("")}</div></div></div></div>`;
+};
+
+V.tentang=()=>`<div class="rv">${ph("Tentang SAMBAR","Konsep terintegrasi, bukan teknologi baru.")}
+ <div class="grid g2e"><div class="card h"><h3>Yang SAMBAR lakukan</h3><div class="leg">${["Identifikasi baterai","Periksa fisik dan keselamatan","Uji dasar dan hitung SOH","Arahkan: reuse, second-life, recycling","Catat rekam jejak"].map(x=>`<div><i style="background:var(--p)"></i>${x}</div>`).join("")}</div></div>
+ <div class="card h"><h3>Yang bukan SAMBAR</h3><div class="leg">${["Mesin uji otomatis baru","Prediksi berbasis AI","Fasilitas daur ulang","Sertifikasi keselamatan resmi"].map(x=>`<div><i style="background:var(--y)"></i>${x}</div>`).join("")}</div></div></div>
+ <div class="alert w" style="margin-top:18px">Ambang SOH seperti 80% atau 40% hanya ilustrasi, bukan standar universal. Data di situs ini simulasi dan tersimpan di peramban saja.</div>
+ <div class="act"><span></span><button class="btn o" id="rs">Atur ulang data demo</button></div></div>`;
+
+/* ---------- router ---------- */
+function route(){
+ let k=location.hash.slice(1).split("/")[0]||"overview";if(!V[k])k="overview";
+ if(!get(SEL))SEL=DB[0]?.id;
+ $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.k===k));
+ const v=$("#view");v.style.animation="none";v.offsetHeight;v.style.animation="";
+ v.innerHTML=V[k]();
+ $$("[data-n]",v).forEach(count);
+ $$(".rt",v).forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();x.click()}});
+ const rs=$("#rs");if(rs)rs.onclick=()=>{if(confirm("Kembalikan data demo ke awal?")){DB=seed();save();SEL=DB[0].id;DID=PID=null;route();toast("Data demo direset")}};
+ menu(false);
+}
+let last="";
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(k!==last){DID=null;last=k}route();scrollTo({top:0,behavior:"smooth"})});
+route();
+</script>
+</body>
+</html>
